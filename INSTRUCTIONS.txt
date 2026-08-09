@@ -1,0 +1,38 @@
+=========================================
+HOW TO RUN WORKOUT TRACKER ON A NEW SYSTEM
+=========================================
+
+PREREQUISITE:
+Make sure Python is installed on your computer. If not, download and install it from: https://www.python.org/
+
+STEPS TO RUN:
+
+1. Open your terminal or command prompt inside the project folder.
+
+2. Run this command to set up Python (only needed the first time):
+   python -m venv venv
+
+3. Run the appropriate command to activate the setup:
+   - On Windows (PowerShell):   .\venv\Scripts\Activate.ps1
+   - On Windows (cmd Prompt):  .\venv\Scripts\activate.bat
+   - On Mac / Linux:          source venv/bin/activate
+
+4. Install the application dependencies:
+   pip install -r requirements.txt
+
+5. Start the application:
+   flask run
+
+6. Open your web browser and go to:
+   http://127.0.0.1:5000/
+
+
+WHAT TO EXPECT (CORRECT OUTPUT):
+--------------------------------
+When you run "flask run", your screen should show something like this:
+
+ * Serving Flask app 'app'
+ * Debug mode: on
+ * Running on http://127.0.0.1:5000
+Seeding database with preloaded exercises, routines, and foods...
+Seeding complete.

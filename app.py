@@ -362,18 +362,25 @@ def analytics():
     user_id = session['user_id']
 
     if request.method == "POST":
-        exercise_filter = request.form.get('exercise','')
-        start_date = request.form.get('start-date', '2025-01-01')
-        end_date = request.form.get('end-date', datetime.now().strftime("%Y-%m-%d"))
+        exercise_filter = request.form.get('exercise', '')
+        start_date = request.form.get('start_date', '2025-01-01')
+        end_date = request.form.get('end_date', datetime.now().strftime("%Y-%m-%d"))
     else:
-        exercise_filter = request.args.get('exercise','')
-        start_date = request.args.get('start-date', '2025-01-01')
-        end_date = request.args.get('end-date', datetime.now().strftime("%Y-%m-%d"))
+        exercise_filter = request.args.get('exercise', '')
+        start_date = request.args.get('start_date', '2025-01-01')
+        end_date = request.args.get('end_date', datetime.now().strftime("%Y-%m-%d"))
 
     conn = sqlite3.connect('workout_tracker.db')
     c = conn.cursor()
 
-    #sets per workout
+    # 1. Fetch available exercises first to determine the default selection
+    c.execute('SELECT DISTINCT name FROM exercises ORDER BY name')
+    exercises = c.fetchall()
+
+    if not exercise_filter and exercises:
+        exercise_filter = exercises[0][0]
+
+    # 2. Get sets count per workout day
     c.execute('''
         SELECT date, COUNT(*) as freq
         FROM workouts
@@ -383,7 +390,7 @@ def analytics():
         ''', (user_id,))
     freq_data = c.fetchall()
 
-    #progression_chart
+    # 3. Get progression data (properly indented inside the if block)
     progression = []
     if exercise_filter:
         c.execute('''
@@ -394,17 +401,7 @@ def analytics():
             GROUP BY w.date
             ORDER BY w.date
             ''', (user_id, exercise_filter, start_date, end_date))
-    progression = c.fetchall()
-
-    c.execute('''
-        SELECT DISTINCT name FROM exercises ORDER BY name
-        ''')
-    exercises = c.fetchall()
-
-    if not exercise_filter and exercises:
-        exercise_filter = exercises[0][0]
-
-    
+        progression = c.fetchall()
 
     sets_dates = [row[0] for row in freq_data]
     sets_counts = [row[1] for row in freq_data]
@@ -423,7 +420,19 @@ def analytics():
 
     conn.close()    
 
-    return render_template('analytics.html',total_days=total_days, total_weight=total_weight, exercises=exercises, sets_dates=sets_dates, sets_counts=sets_counts, prog_dates=prog_dates, prog_weights=prog_weights, selected_exercise=exercise_filter, start_date=start_date, end_date=end_date) 
+    return render_template(
+        'analytics.html',
+        total_days=total_days, 
+        total_weight=total_weight, 
+        exercises=exercises, 
+        sets_dates=sets_dates, 
+        sets_counts=sets_counts, 
+        prog_dates=prog_dates, 
+        prog_weights=prog_weights, 
+        selected_exercise=exercise_filter, 
+        start_date=start_date, 
+        end_date=end_date
+    ) 
                            
 
 @app.route("/workout_routine", methods=["GET", "POST"])
